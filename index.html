@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Cultural | Mendoza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary':                   '#ffb693',
+            'on-primary':                '#561f00',
+            'primary-container':         '#dc743e',
+            'on-primary-container':      '#4b1b00',
+            'secondary':                 '#cac6c2',
+            'on-secondary':              '#32302e',
+            'secondary-container':       '#4b4946',
+            'tertiary':                  '#70d3f7',
+            'on-tertiary':               '#003544',
+            'background':                '#1a110d',
+            'on-background':             '#f2dfd7',
+            'surface':                   '#1a110d',
+            'on-surface':                '#f2dfd7',
+            'on-surface-variant':        '#dcc1b5',
+            'surface-variant':           '#3e322d',
+            'surface-container':         '#271d19',
+            'surface-container-low':     '#231915',
+            'surface-container-high':    '#322823',
+            'surface-container-lowest':  '#150c08',
+            'surface-container-highest': '#3e322d',
+            'outline':                   '#a48c81',
+            'outline-variant':           '#56433a',
+            'error':                     '#ffb4ab',
+            'on-error':                  '#690005',
+            'error-container':           '#93000a',
+            'inverse-surface':           '#f2dfd7',
+            'brand-terracotta':          '#C4622D',
+          },
+          fontFamily: {
+            'playfair': ['Playfair Display', 'serif'],
+            'dm':       ['DM Sans', 'sans-serif'],
+          },
+          borderRadius: {
+            'DEFAULT': '0rem',
+            'lg':      '0rem',
+            'xl':      '0rem',
+            'full':    '9999px',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #1a110d; color: #f2dfd7; font-family: 'DM Sans', sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; }
+
+    /* SPA */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(16px); background: #f2dfd7; color: #1a110d; padding: 12px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; opacity: 0; transition: all 0.25s ease; z-index: 999; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Search overlay */
+    .search-overlay { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(26,17,13,0.97); backdrop-filter: blur(20px); padding: 20px; flex-direction: column; gap: 16px; }
+    .search-overlay.open { display: flex; }
+
+    /* Scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Chip active state */
+    .chip { transition: all 0.2s; }
+    .chip.active { background: #ffb693 !important; border-color: #ffb693 !important; color: #561f00 !important; }
+
+    /* Zone dropdown */
+    #zoneMenu { display: none; }
+    #zoneMenu.open { display: block; }
+    #zoneBtn .material-symbols-outlined { transition: transform 0.2s; }
+    #zoneBtn.open .material-symbols-outlined { transform: rotate(180deg); }
+    .zone-option.selected { color: #ffb693; font-weight: 700; }
+
+    /* Editorial gradient (overlay on images) */
+    .editorial-gradient { background: linear-gradient(180deg, rgba(26,17,13,0) 0%, rgba(26,17,13,0.88) 100%); }
+
+    /* ── FEATURED CARD ── */
+    .feat-card { cursor: pointer; display: block; }
+    .feat-card-wrap { position: relative; width: 100%; aspect-ratio: 4/5; overflow: hidden; background: #271d19; }
+    @media (min-width: 1024px) { .feat-card-wrap { aspect-ratio: 16/9; } }
+    .feat-card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; display: block; }
+    .feat-card:hover .feat-card-img { transform: scale(1.05); }
+    .feat-card-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,17,13,0.92) 0%, transparent 55%); }
+    .feat-card-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; }
+    .feat-tag { display: inline-block; background: #ffb693; color: #561f00; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 10px; margin-bottom: 10px; }
+    .feat-tag.agotado { background: #93000a; color: #ffdad6; }
+    .feat-tag.gratis { background: #2a7d4f; color: #f2dfd7; }
+    .feat-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; line-height: 1.25; color: #f2dfd7; margin-bottom: 6px; }
+    .feat-meta { font-size: 13px; color: #dcc1b5; display: flex; align-items: center; gap: 8px; }
+    .feat-spots { position: absolute; top: 12px; left: 12px; background: #93000a; color: #ffdad6; font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 8px; }
+    .feat-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 72px; opacity: 0.7; }
+
+    /* ── GRID CARD ── */
+    .grid-card { cursor: pointer; }
+    .grid-card-wrap { position: relative; aspect-ratio: 3/4; overflow: hidden; background: #271d19; margin-bottom: 12px; }
+    .grid-card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; display: block; }
+    .grid-card:hover .grid-card-img { transform: scale(1.05); }
+    .grid-card-overlay { position: absolute; inset: 0; }
+    .grid-card-spots { position: absolute; top: 8px; left: 8px; background: #93000a; color: #ffdad6; font-size: 8px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 6px; }
+    .grid-card-date { position: absolute; bottom: 10px; left: 10px; }
+    .grid-day { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 500; color: #ffb693; line-height: 1; }
+    .grid-month { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #f2dfd7; }
+    .grid-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .grid-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffb693; display: block; margin-bottom: 4px; }
+    .grid-title { font-size: 15px; font-weight: 600; line-height: 1.3; color: #f2dfd7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+    .grid-card:hover .grid-title { color: #ffb693; }
+    .grid-loc { font-size: 12px; color: #dcc1b5; display: flex; align-items: center; gap: 3px; }
+    .grid-loc .material-symbols-outlined { font-size: 13px; }
+
+    /* ── HOME INLINE SEARCH BAR ── */
+    .home-search-bar { display: flex; align-items: center; gap: 12px; border: 1px solid rgba(86,67,58,0.4); padding: 12px 16px; background: #231915; }
+    .home-search-bar input { flex: 1; background: transparent; border: none; outline: none; color: #f2dfd7; font-family: 'DM Sans', sans-serif; font-size: 14px; }
+    .home-search-bar input::placeholder { color: rgba(220,193,181,0.45); }
+    .home-search-bar .material-symbols-outlined { color: #a48c81; flex-shrink: 0; font-size: 20px; }
+    #searchBarClear { background: none; border: none; cursor: pointer; padding: 0; opacity: 0; transition: opacity 0.2s; color: #a48c81; line-height: 1; }
+    #searchBarClear.visible { opacity: 1; }
+
+    /* ── MOBILE OVERRIDES ── */
+    @media (max-width: 1023px) {
+      /* Chips - barra de filtros home */
+      .filters-bar { flex-wrap: nowrap; overflow-x: auto; box-sizing: border-box; width: 100%; }
+      .filters-bar .chip { flex-shrink: 0; padding: 3px 8px !important; font-size: 10px !important; letter-spacing: 0.06em !important; }
+
+      /* Grilla de eventos — 3 columnas */
+      #eventsList { grid-template-columns: repeat(3, 1fr) !important; }
+      .grid-title { font-size: 10px !important; line-height: 1.25 !important; }
+      .grid-cat { font-size: 9px !important; letter-spacing: 0.06em !important; margin-bottom: 2px !important; }
+      .grid-loc { display: none !important; }
+      .grid-day { font-size: 16px !important; }
+      .grid-month { font-size: 7px !important; }
+      .grid-card-wrap { margin-bottom: 5px !important; }
+
+      /* Calendario — 375px sin desborde */
+      .cal-header-row, .cal-grid { width: 100%; box-sizing: border-box; }
+      .cal-cell { height: 40px; min-width: 0; overflow: hidden; }
+      .cal-day-hdr { font-size: 9px; letter-spacing: 0.04em; height: 28px; }
+      .cal-num { font-size: 11px; }
+      .cal-num-today { width: 22px; height: 22px; font-size: 11px; }
+      .cal-dot { width: 4px; height: 4px; }
+    }
+
+    /* ── CALENDAR ── */
+    .cal-header-row { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-day-hdr { height: 36px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #a48c81; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap-y: 4px; }
+    .cal-cell { height: 48px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; border-radius: 0; transition: background 0.2s; flex-direction: column; gap: 2px; overflow: hidden; }
+    .cal-cell:hover:not(.inactive) { background: rgba(255,182,147,0.1); }
+    .cal-cell.inactive { opacity: 0.2; cursor: default; }
+    .cal-cell.selected { background: #C4622D !important; }
+    .cal-cell.selected .cal-num { color: #fff !important; font-weight: 700; }
+    .cal-cell.selected .cal-num-today { background: rgba(255,255,255,0.2); color: #fff; }
+    .cal-cell.selected .cal-chip { border-color: rgba(255,255,255,0.5) !important; background: rgba(255,255,255,0.15) !important; color: #fff !important; }
+    .cal-num { font-size: 14px; color: #f2dfd7; line-height: 1; flex-shrink: 0; }
+    .cal-num-today { width: 26px; height: 26px; background: #ffb693; color: #561f00; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #dc743e; flex-shrink: 0; }
+    .cal-chip { display: none; font-size: 8px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 5px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; border-left: 2px solid; box-sizing: border-box; }
+
+    /* Desktop calendar: bigger cells with color chips */
+    @media (min-width: 1024px) {
+      .cal-grid { gap-y: 0; border-left: 1px solid rgba(164,140,129,0.15); border-top: 1px solid rgba(164,140,129,0.15); }
+      .cal-cell { height: 110px; align-items: flex-start; justify-content: flex-start; padding: 8px; border-right: 1px solid rgba(164,140,129,0.15); border-bottom: 1px solid rgba(164,140,129,0.15); gap: 3px; }
+      .cal-chip { display: block; }
+      .cal-dot { display: none; }
+      .cal-header-row { border-left: 1px solid rgba(164,140,129,0.15); }
+      .cal-day-hdr { border-right: 1px solid rgba(164,140,129,0.15); border-bottom: 1px solid rgba(164,140,129,0.15); }
+    }
+
+    /* ── AGENDA FILTER CHIPS ── */
+    .agenda-fchip { padding: 6px 14px; border: 1px solid rgba(86,67,58,0.5); color: #dcc1b5; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: transparent; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .agenda-fchip:hover, .agenda-fchip.active { background: #ffb693; border-color: #ffb693; color: #561f00; }
+
+    /* ── CERCA DE TI (desktop right panel) ── */
+    .cerca-card { cursor: pointer; }
+    .cerca-card-img-wrap { overflow: hidden; margin-bottom: 12px; aspect-ratio: 16/9; background: #271d19; }
+    .cerca-card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s ease; }
+    .cerca-card:hover .cerca-card-img { transform: scale(1.04); }
+
+    /* ── AGENDA LIST (cerca de ti) ── */
+    .agenda-item { display: flex; gap: 16px; align-items: flex-start; border-bottom: 1px solid rgba(86,67,58,0.3); padding-bottom: 24px; cursor: pointer; }
+    .agenda-item:last-child { border-bottom: none; }
+    .agenda-thumb { width: 96px; height: 128px; flex-shrink: 0; background: #271d19; overflow: hidden; }
+    .agenda-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .agenda-thumb-emoji { width: 96px; height: 128px; flex-shrink: 0; background: #271d19; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+    .agenda-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 128px; }
+    .agenda-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffb693; display: block; margin-bottom: 4px; }
+    .agenda-name { font-size: 16px; font-weight: 600; line-height: 1.3; color: #f2dfd7; }
+    .agenda-venue { font-size: 12px; color: #dcc1b5; display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+    .agenda-venue .material-symbols-outlined { font-size: 13px; }
+    .agenda-footer { display: flex; justify-content: space-between; align-items: flex-end; }
+    .agenda-date { font-size: 13px; color: #dcc1b5; }
+    .agenda-cta { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffb693; background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ── EVENT DETAIL dynamic ── */
+    .info-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(86,67,58,0.2); }
+    .info-row:last-child { border-bottom: none; }
+    .info-icon { font-family: 'Material Symbols Outlined'; font-size: 18px; color: #ffb693; flex-shrink: 0; margin-top: 2px; }
+    .info-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a48c81; margin-bottom: 3px; }
+    .info-value { font-size: 15px; color: #f2dfd7; line-height: 1.4; }
+    .ticket-label-text { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a48c81; display: block; margin-bottom: 8px; }
+    .ticket-price { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 600; color: #ffb693; }
+    .ticket-price-strike { font-size: 13px; color: #a48c81; text-decoration: line-through; display: block; margin-top: 3px; }
+    .avail-wrap { padding: 12px 0 16px; border-bottom: 1px solid rgba(86,67,58,0.2); }
+    .avail-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .avail-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a48c81; }
+    .avail-pct { font-size: 11px; font-weight: 700; color: #f2dfd7; }
+    .avail-bar { height: 2px; background: rgba(86,67,58,0.4); }
+    .avail-fill { height: 100%; transition: width 0.8s ease; }
+    .spot-badge { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #ff6b6b; padding: 10px 0; border-bottom: 1px solid rgba(86,67,58,0.2); }
+    .spot-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6b6b; flex-shrink: 0; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #a48c81; font-size: 14px; }
+
+    /* ── FORM ── */
+    .form-field { display: block; width: 100%; padding: 14px 0; background: transparent; border: none; border-bottom: 1px solid rgba(86,67,58,0.4); color: #f2dfd7; font-family: 'DM Sans', sans-serif; font-size: 16px; outline: none; transition: border-color 0.2s; appearance: none; }
+    .form-field:focus { border-bottom-color: #ffb693; }
+    .form-field option { background: #271d19; color: #f2dfd7; }
+    input[type=date].form-field, input[type=time].form-field { color-scheme: dark; }
+    textarea.form-field { resize: none; }
+
+    /* ── GEO BAR ── */
+    .geo-city-btn { background: none; border: 1px solid rgba(86,67,58,0.5); color: #f2dfd7; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 14px; cursor: pointer; transition: all 0.2s; }
+    .geo-city-btn.active, .geo-city-btn:hover { background: #ffb693; border-color: #ffb693; color: #561f00; }
+  </style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary selection:text-on-primary">
+<div class="app">
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN · HOME / EXPLORAR
+═══════════════════════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+
+  <!-- Top nav -->
+  <nav class="fixed top-0 left-0 w-full z-50 h-20 flex items-center justify-between px-5 lg:px-20 border-b border-outline-variant/30 bg-background/80 backdrop-blur-xl transition-transform">
+    <span class="font-playfair text-xl font-semibold text-primary tracking-tight cursor-pointer" onclick="showHome()">Agenda Cultural</span>
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <button id="zoneBtn" class="flex items-center gap-1 text-primary font-bold text-sm border-b border-primary pb-0.5" onclick="toggleZone(event)">
+          <span id="zoneLabel">Todas</span>
+          <span class="material-symbols-outlined text-base">expand_more</span>
+        </button>
+        <div id="zoneMenu" class="absolute right-0 top-full mt-2 bg-surface-container border border-outline-variant/30 z-50 min-w-[150px]">
+          <button class="zone-option selected w-full text-left px-5 py-3 text-sm tracking-wider hover:bg-surface-variant transition-colors" onclick="selectZone('Todas',this)">Todas</button>
+          <button class="zone-option w-full text-left px-5 py-3 text-sm tracking-wider hover:bg-surface-variant transition-colors" onclick="selectZone('Mendoza',this)">Mendoza</button>
+          <button class="zone-option w-full text-left px-5 py-3 text-sm tracking-wider hover:bg-surface-variant transition-colors" onclick="selectZone('San Rafael',this)">San Rafael</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Desktop sidebar -->
+  <aside id="desktopSidebar" class="hidden lg:flex flex-col fixed left-0 top-20 w-72 h-[calc(100vh-80px)] bg-surface border-r border-outline-variant/30 z-40 overflow-y-auto">
+    <div class="px-8 pt-8 pb-6">
+      <span class="font-playfair text-lg font-semibold text-primary block mb-1 cursor-pointer" onclick="showHome()">Agenda Cultural</span>
+      <span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Mendoza · San Rafael</span>
+    </div>
+    <nav class="flex flex-col px-4 gap-1">
+      <a class="flex items-center gap-3 text-primary border-l-2 border-primary pl-4 py-3 text-sm cursor-pointer font-medium" onclick="showHome()">
+        <span class="material-symbols-outlined text-xl">explore</span>Explorar
+      </a>
+      <a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface pl-5 py-3 text-sm cursor-pointer transition-colors" onclick="showAgenda()">
+        <span class="material-symbols-outlined text-xl">calendar_today</span>Mi Agenda
+      </a>
+    </nav>
+    <div class="px-4 mt-auto pb-8 pt-6 border-t border-outline-variant/20 mx-4 mt-8 flex flex-col gap-3">
+      <button class="w-full py-3 border border-primary-container text-primary-container text-xs font-bold tracking-widest uppercase hover:bg-primary-container hover:text-on-primary-container transition-colors" onclick="showProponer()">Proponer un evento</button>
+      <button class="flex items-center justify-center gap-2 w-full py-3 bg-[#25D366] text-white text-xs font-bold tracking-widest uppercase" onclick="showToast('Link de WhatsApp disponible al lanzar 🎭')">
+        <span class="material-symbols-outlined text-base">chat</span>Unirse al WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="pt-20 pb-24 lg:ml-72">
+    <header class="px-5 lg:px-20 mt-10 mb-8">
+      <p class="text-xs font-bold tracking-[0.2em] text-primary uppercase mb-3">CURATED EXPERIENCE</p>
+      <h1 class="font-playfair text-3xl lg:text-5xl font-semibold text-on-surface leading-tight">
+        La cultura de Mendoza,<br><em>esta semana.</em>
+      </h1>
+    </header>
+
+    <!-- Inline search (mobile + desktop) -->
+    <div class="block px-4 lg:px-20 mb-6">
+      <div class="home-search-bar">
+        <span class="material-symbols-outlined">search</span>
+        <input id="searchBarDesktop" type="text" placeholder="Buscar eventos, artistas, lugares…" oninput="filterEvents()">
+        <button id="searchBarClear" onclick="clearDesktopSearch()">
+          <span class="material-symbols-outlined" style="font-size:18px">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <section class="mb-6">
+      <div class="filters-bar flex gap-2 overflow-x-auto no-scrollbar px-4 lg:px-20 pb-2">
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-primary bg-primary text-on-primary active" onclick="clearTypeFilter(this)">TODO</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">TEATRO</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">MÚSICA</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">DANZA</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">TALLER</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">BIENESTAR</button>
+        <button class="chip flex-shrink-0 px-6 py-2 text-xs font-bold tracking-[0.1em] uppercase border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" onclick="toggleChip(this,'tipo')">FOLCLORE</button>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="px-5 lg:px-20">
+      <div id="heroCard" class="mb-8"></div>
+      <div id="eventsList" class="grid grid-cols-3 gap-x-2 gap-y-4 lg:grid-cols-4 lg:gap-x-4 lg:gap-y-10"></div>
+    </section>
+  </main>
+
+  <!-- Bottom nav mobile -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 lg:hidden flex justify-around items-center h-[60px] bg-surface/90 backdrop-blur-xl border-t border-outline-variant/20">
+    <a class="flex flex-col items-center gap-0.5 text-primary cursor-pointer">
+      <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1">explore</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Explorar</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showAgenda()">
+      <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Agenda</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showProponer()">
+      <span class="material-symbols-outlined text-[22px]">add_circle</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Proponer</span>
+    </a>
+  </nav>
+</div><!-- /#screen-home -->
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN · AGENDA / CALENDARIO
+═══════════════════════════════════════════════════════ -->
+<div id="screen-agenda" class="screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 h-20 flex items-center justify-between px-5 lg:px-20 border-b border-outline-variant/30 bg-background/80 backdrop-blur-xl">
+    <span class="font-playfair text-xl font-semibold text-on-surface">Agenda Cultural</span>
+    <div class="flex items-center gap-3">
+      <button class="text-on-surface-variant hover:text-on-surface transition-colors" onclick="showHome()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex">
+    <!-- Desktop left sidebar -->
+    <aside class="hidden lg:flex flex-col fixed left-0 top-20 w-72 h-[calc(100vh-80px)] bg-surface border-r border-outline-variant/30 z-40 overflow-y-auto">
+      <div class="px-8 pt-8 pb-6">
+        <span class="font-playfair text-lg font-semibold text-primary block mb-1 cursor-pointer" onclick="showHome()">Agenda Cultural</span>
+      </div>
+      <nav class="flex flex-col px-4 gap-1">
+        <a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface pl-5 py-3 text-sm cursor-pointer transition-colors" onclick="showHome()">
+          <span class="material-symbols-outlined text-xl">explore</span>Explorar
+        </a>
+        <a class="flex items-center gap-3 text-primary border-l-2 border-primary pl-4 py-3 text-sm cursor-pointer font-medium">
+          <span class="material-symbols-outlined text-xl">calendar_today</span>Mi Agenda
+        </a>
+      </nav>
+      <div class="px-4 mt-auto pb-8 pt-6 border-t border-outline-variant/20 mx-4 mt-8 flex flex-col gap-3">
+        <button class="w-full py-3 border border-primary-container text-primary-container text-xs font-bold tracking-widest uppercase hover:bg-primary-container hover:text-on-primary-container transition-colors" onclick="showProponer()">Proponer un evento</button>
+        <button class="flex items-center justify-center gap-2 w-full py-3 bg-[#25D366] text-white text-xs font-bold tracking-widest uppercase" onclick="showToast('Link de WhatsApp disponible al lanzar 🎭')">
+          <span class="material-symbols-outlined text-base">chat</span>Unirse al WhatsApp
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center + Right wrapper -->
+    <div class="flex flex-1 lg:ml-72 min-h-screen min-w-0">
+
+      <!-- Center: calendar + mobile list -->
+      <main class="flex-1 pb-28 min-w-0">
+
+        <!-- Month nav + desktop filter chips -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 px-3 lg:px-10 pt-8 pb-4">
+          <div class="flex items-center gap-3">
+            <button class="p-1 lg:p-2 text-on-surface-variant hover:text-primary transition-colors border border-outline-variant/30" onclick="navigateMonth(-1)">
+              <span class="material-symbols-outlined text-lg lg:text-2xl">chevron_left</span>
+            </button>
+            <h2 id="calMonthTitle" class="font-playfair text-lg lg:text-2xl font-semibold text-on-surface flex-1 text-center">Mayo 2026</h2>
+            <button class="p-1 lg:p-2 text-on-surface-variant hover:text-primary transition-colors border border-outline-variant/30" onclick="navigateMonth(1)">
+              <span class="material-symbols-outlined text-lg lg:text-2xl">chevron_right</span>
+            </button>
+          </div>
+          <!-- Desktop filter chips -->
+          <div class="hidden lg:flex flex-wrap gap-2">
+            <button class="agenda-fchip active" data-tipo="" onclick="setAgendaFilter(null,this)">TODOS</button>
+            <button class="agenda-fchip" data-tipo="Teatro" onclick="setAgendaFilter('Teatro',this)">TEATRO</button>
+            <button class="agenda-fchip" data-tipo="Música" onclick="setAgendaFilter('Música',this)">MÚSICA</button>
+            <button class="agenda-fchip" data-tipo="Danza" onclick="setAgendaFilter('Danza',this)">DANZA</button>
+            <button class="agenda-fchip" data-tipo="Taller" onclick="setAgendaFilter('Taller',this)">TALLER</button>
+            <button class="agenda-fchip" data-tipo="Bienestar" onclick="setAgendaFilter('Bienestar',this)">BIENESTAR</button>
+            <button class="agenda-fchip" data-tipo="Folclore" onclick="setAgendaFilter('Folclore',this)">FOLCLORE</button>
+          </div>
+        </div>
+
+        <!-- Geo bar -->
+        <div id="agendaGeoBar" class="px-5 lg:px-10 pb-3"></div>
+
+        <!-- Legend (desktop) -->
+        <div class="hidden lg:flex gap-6 px-5 lg:px-10 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 inline-block" style="background:#dc743e"></span>
+            <span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Evento disponible</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 inline-block" style="background:#70d3f7"></span>
+            <span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Tu reserva</span>
+          </div>
+        </div>
+
+        <!-- Calendar grid -->
+        <div class="px-3 lg:px-10 mb-6 overflow-hidden">
+          <div class="cal-header-row mb-1">
+            <div class="cal-day-hdr">LUN</div>
+            <div class="cal-day-hdr">MAR</div>
+            <div class="cal-day-hdr">MIÉ</div>
+            <div class="cal-day-hdr">JUE</div>
+            <div class="cal-day-hdr">VIE</div>
+            <div class="cal-day-hdr">SÁB</div>
+            <div class="cal-day-hdr">DOM</div>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+        </div>
+
+        <!-- Mobile filter chips (horizontal scroll, shown below calendar) -->
+        <div class="lg:hidden px-5 pb-5 flex gap-2 overflow-x-auto no-scrollbar">
+          <button class="agenda-fchip active flex-shrink-0" data-tipo="" onclick="setAgendaFilter(null,this)">TODOS</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Teatro" onclick="setAgendaFilter('Teatro',this)">TEATRO</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Música" onclick="setAgendaFilter('Música',this)">MÚSICA</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Danza" onclick="setAgendaFilter('Danza',this)">DANZA</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Taller" onclick="setAgendaFilter('Taller',this)">TALLER</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Bienestar" onclick="setAgendaFilter('Bienestar',this)">BIENESTAR</button>
+          <button class="agenda-fchip flex-shrink-0" data-tipo="Folclore" onclick="setAgendaFilter('Folclore',this)">FOLCLORE</button>
+        </div>
+
+        <!-- Mobile: Cerca de ti list (selected day events) -->
+        <div class="lg:hidden px-5 pb-4">
+          <div class="flex items-baseline justify-between mb-6 border-t border-outline-variant/20 pt-6">
+            <h3 id="agendaListTitle" class="font-playfair text-2xl font-semibold text-on-surface">Cerca de ti</h3>
+          </div>
+          <div id="agendaList" class="flex flex-col gap-6"></div>
+        </div>
+
+        <!-- Próximos eventos (visible en mobile y desktop, debajo del calendario) -->
+        <div class="px-5 lg:px-10 pb-10">
+          <div class="border-t border-outline-variant/20 pt-6 mb-1">
+            <h3 class="font-playfair text-2xl font-semibold text-on-surface">Próximos eventos</h3>
+          </div>
+          <div id="proximosEventosList" class="flex flex-col"></div>
+        </div>
+      </main>
+
+      <!-- Desktop right panel: Cerca de ti -->
+      <aside class="hidden lg:block w-80 flex-shrink-0 border-l border-outline-variant/20 px-6 pt-8 self-start">
+        <h3 id="agendaListTitleDesktop" class="font-playfair text-xl font-semibold text-on-surface mb-6">Cerca de ti</h3>
+        <div id="agendaListDesktop" class="flex flex-col gap-8 pb-8"></div>
+      </aside>
+
+    </div><!-- /center+right wrapper -->
+  </div>
+
+  <!-- Bottom nav mobile -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 lg:hidden flex justify-around items-center h-[60px] bg-surface/90 backdrop-blur-xl border-t border-outline-variant/20">
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showHome()">
+      <span class="material-symbols-outlined text-[22px]">explore</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Explorar</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-primary cursor-pointer">
+      <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1">calendar_today</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Agenda</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showProponer()">
+      <span class="material-symbols-outlined text-[22px]">add_circle</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Proponer</span>
+    </a>
+  </nav>
+</div><!-- /#screen-agenda -->
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN · EVENT DETAIL
+═══════════════════════════════════════════════════════ -->
+<div id="screen-event" class="screen">
+
+  <!-- Sticky header -->
+  <header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-5 h-16 bg-background/80 backdrop-blur-xl border-b border-outline-variant/10">
+    <button class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="showHome()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <div class="flex items-center gap-1">
+      <button class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="shareEvent()">
+        <span class="material-symbols-outlined">share</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="pb-28">
+    <!-- Hero banner -->
+    <div id="eventBanner" class="relative w-full h-[340px] lg:h-[480px] overflow-hidden bg-surface-container">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-3xl mx-auto px-5 lg:px-10 pt-6">
+      <!-- Tags -->
+      <div id="eventTagsRow" class="flex flex-wrap gap-2 mb-4"></div>
+
+      <!-- Title -->
+      <h1 id="eventTitle" class="font-playfair text-3xl lg:text-4xl font-semibold text-on-surface leading-tight mb-6"></h1>
+
+      <!-- Two-col layout on desktop -->
+      <div class="lg:grid lg:grid-cols-[1fr_320px] lg:gap-12">
+        <!-- Left: info + description -->
+        <div>
+          <div id="eventInfo" class="mb-8"></div>
+          <h3 class="text-xs font-bold tracking-[0.14em] uppercase text-on-surface-variant mb-4">Sobre el evento</h3>
+          <div class="w-8 h-0.5 bg-primary mb-5"></div>
+          <p id="eventDesc" class="text-[15px] text-on-surface-variant leading-relaxed"></p>
+        </div>
+
+        <!-- Right: price + actions -->
+        <div class="mt-8 lg:mt-0">
+          <div id="eventPriceBlock" class="bg-surface-container p-6 mb-4 border border-outline-variant/20"></div>
+
+          <div class="flex flex-col gap-3">
+            <button class="flex items-center justify-center gap-2 w-full py-4 bg-[#25D366] text-white text-xs font-bold tracking-widest uppercase min-h-[52px]" onclick="reservarWhatsApp()">
+              <span class="material-symbols-outlined text-lg">chat</span>Reservar lugar
+            </button>
+            <button class="w-full py-4 border border-outline-variant/40 text-on-surface text-xs font-bold tracking-widest uppercase hover:bg-surface-variant transition-colors" onclick="comoLlegar()">
+              <span class="material-symbols-outlined align-middle text-sm mr-1">directions</span>Cómo llegar
+            </button>
+            <button class="w-full py-3 text-on-surface-variant text-xs font-bold tracking-widest uppercase hover:text-on-surface transition-colors" onclick="shareEvent()">
+              <span class="material-symbols-outlined align-middle text-sm mr-1">share</span>Compartir evento
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom nav mobile -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 lg:hidden flex justify-around items-center h-[60px] bg-surface/90 backdrop-blur-xl border-t border-outline-variant/20">
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showHome()">
+      <span class="material-symbols-outlined text-[22px]">explore</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Explorar</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showAgenda()">
+      <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Agenda</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showProponer()">
+      <span class="material-symbols-outlined text-[22px]">add_circle</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Proponer</span>
+    </a>
+  </nav>
+</div><!-- /#screen-event -->
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN · PROPONER EVENTO
+═══════════════════════════════════════════════════════ -->
+<div id="screen-proponer" class="screen">
+
+  <header class="sticky top-0 z-50 h-16 flex items-center gap-3 px-5 border-b border-outline-variant/30 bg-background/80 backdrop-blur-xl">
+    <button class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface" onclick="showHome()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <span class="font-playfair text-lg font-semibold text-on-surface">Proponé tu evento</span>
+  </header>
+
+  <div class="max-w-xl mx-auto px-5 pt-8 pb-32">
+    <p class="text-sm text-on-surface-variant mb-8">Lo revisamos y lo sumamos a la agenda</p>
+
+    <div class="flex flex-col gap-6">
+      <div>
+        <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Nombre del evento</label>
+        <input type="text" id="prop-nombre" class="form-field" placeholder="Ej: Taller de Fotografía Analógica">
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Tipo</label>
+          <select id="prop-tipo" class="form-field">
+            <option value="">Seleccioná</option>
+            <option>Teatro</option><option>Música</option><option>Danza</option>
+            <option>Taller</option><option>Bienestar</option><option>Circo</option><option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Ciudad</label>
+          <select id="prop-ciudad" class="form-field">
+            <option value="">Seleccioná</option>
+            <option>Mendoza</option><option>San Rafael</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Fecha</label>
+          <input type="date" id="prop-fecha" class="form-field">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Hora</label>
+          <input type="time" id="prop-hora" class="form-field">
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Lugar</label>
+        <input type="text" id="prop-lugar" class="form-field" placeholder="Nombre del espacio o dirección">
+      </div>
+
+      <div>
+        <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Descripción corta</label>
+        <textarea id="prop-desc" class="form-field" rows="3" maxlength="200" placeholder="Contanos de qué se trata (máx. 200 caracteres)" oninput="updateCharCounter(this)"></textarea>
+        <div class="text-right text-xs text-on-surface-variant mt-1"><span id="prop-desc-count">0</span>/200</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Tu nombre</label>
+          <input type="text" id="prop-contacto" class="form-field" placeholder="Tu nombre">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-[0.1em] uppercase text-on-surface-variant block mb-2">Tu WhatsApp</label>
+          <input type="tel" id="prop-wa" class="form-field" placeholder="+54 9 261 000-0000">
+        </div>
+      </div>
+
+      <button class="w-full py-4 bg-primary text-on-primary text-xs font-bold tracking-widest uppercase mt-2 hover:bg-primary-container transition-colors" onclick="submitPropuesta()">
+        Enviar propuesta
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom nav mobile -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 lg:hidden flex justify-around items-center h-[60px] bg-surface/90 backdrop-blur-xl border-t border-outline-variant/20">
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showHome()">
+      <span class="material-symbols-outlined text-[22px]">explore</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Explorar</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-on-surface-variant cursor-pointer" onclick="showAgenda()">
+      <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Agenda</span>
+    </a>
+    <a class="flex flex-col items-center gap-0.5 text-primary cursor-pointer">
+      <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1">add_circle</span>
+      <span class="text-[9px] font-bold tracking-widest uppercase">Proponer</span>
+    </a>
+  </nav>
+</div><!-- /#screen-proponer -->
+
+<!-- Search overlay -->
+<div id="searchOverlay" class="search-overlay">
+  <div class="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
+    <span class="material-symbols-outlined text-on-surface-variant">search</span>
+    <input id="searchInput" type="text" placeholder="Buscar eventos, artistas, lugares..."
+      class="flex-1 bg-transparent text-on-surface text-lg outline-none placeholder:text-on-surface-variant/50"
+      oninput="filterEvents()" onkeydown="if(event.key==='Enter')submitSearch()">
+    <button class="text-on-surface-variant hover:text-on-surface" onclick="toggleSearch()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <p class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Resultados en tiempo real</p>
+</div>
+
+</div><!-- /.app -->
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ── DATA ── */
+const eventos = [
+  { id:1, titulo:"El Jardín de los Cerezos", tipo:"Teatro", emoji:"🎭",
+    imagen:"https://lh3.googleusercontent.com/aida-public/AB6AXuBkKsJR8bzDPotonJz7SP8e-8mgBrqWFsZNKRn2ZgbaO1UvE9lA9cSyVzVDVBkDznyFR82BKpo7GVRXz3sHa1lCMWyYkXVnGcF4D7BTE3CsNpmtdvrnXAU2EkEG5Js-TDD3JXv3W5SHvhbsHgPwmBmt7cRUs6tyOTQHJ5nwT5OWffgfUuI51Hz1JafQmfkoI_t9x9h5Rq21jgttUExELGi3Mk_7063WAUuczVJF3OOdu2QA9YJlb72LbN3AzPRLOmKVGNiseiFv_Nq0",
+    gradient:"linear-gradient(135deg,#1a0a2e,#2d1b4e 55%,#0f1a2e)",
+    fecha:"Viernes 30 de mayo", hora:"21:00 hs", lugar:"Teatro Municipal", zona:"Mendoza",
+    capacidad:120, disponibles:3, precio:4500, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:false,
+    descripcion:"Una puesta impecable de Chéjov adaptada al Mendoza contemporáneo. Tres actrices construyen un universo íntimo y desgarrador sobre el paso del tiempo y lo que dejamos atrás. Dirección: Valeria Saez." },
+  { id:2, titulo:"Gran Peña Folclórica del Sur", tipo:"Folclore", emoji:"🪗",
+    imagen:"https://lh3.googleusercontent.com/aida-public/AB6AXuDQMjs8jbQOHzP98krZPg355Fd-iedJmT_1WLqWnx7Swxm6lH1_2umSoc2tYDvIOp7uvbHlxSBp6scxVWaRuoiHx-9r7fk6ALGzdU65d5N-VrxhyLrFF6nD-mX_P9k4zK-OqdaY5h9Emv5C5owHeluTIAMF7XjrEBb0kkC4c3P--YjalWALKfvSfEXCdi_9yZ4gZYHQabINrWjLX76714ijwq9BzuXZ_c5llgMfWW5P4POKeMbO3sV881SZg9kOJk7aWLaWSbAAKEeC",
+    gradient:"linear-gradient(135deg,#1a0d00,#3d1f00 55%,#1a1000)",
+    fecha:"Sábado 31 de mayo", hora:"20:00 hs", lugar:"Al aire libre — Parque Marín", zona:"San Rafael",
+    capacidad:500, disponibles:320, precio:0, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:true, agotado:false,
+    descripcion:"Noche de zamba, cueca y chacarera bajo las estrellas del sur mendocino. Con Los Huarpes del Sur y la bailarina Roxana Flores. Entrada completamente libre y gratuita para toda la familia." },
+  { id:3, titulo:"Sesión Abierta de Acroyoga", tipo:"Bienestar", emoji:"🤸",
+    imagen:"https://lh3.googleusercontent.com/aida-public/AB6AXuCmwMZZIf4CmQHLYU5Y6aZEGGoWLJ0v_1JGKv_z8deDpxP5mu0JPWle4ri-XEMylLfKEOd5Q9tjgEzviXbzBwCq2kAvy-DxN_or33q7hjDShRyzLNY_8IEQxOgJ1HBU3EgZvvz7eQOa74aHi2WyZMBGSFJfTHecu1Soc-cVoJCicDS_AvlNNM8cIvajd7nTM23UwFCOr6fducYaxRlFOZLN7iq7FwBcrTlxLFDRa0pYaTRowmpXi-qN9DG7VYI-_sSxFo2OHZ2EHhUi",
+    gradient:"linear-gradient(135deg,#001a0d,#003322 55%,#001a1a)",
+    fecha:"Domingo 1 de junio", hora:"10:00 hs", lugar:"La Manzana — Espacio Cultural", zona:"Mendoza",
+    capacidad:30, disponibles:14, precio:2800, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:false,
+    descripcion:"Nawi Acroyoga te invita a una sesión abierta para todos los niveles. Exploraremos el equilibrio, la confianza y el juego en grupo. No se necesita experiencia previa. Traé ropa cómoda y muchas ganas de volar." },
+  { id:4, titulo:"Taller de Percusión Afro-Latinoamericana", tipo:"Taller", emoji:"🥁",
+    imagen:"https://lh3.googleusercontent.com/aida-public/AB6AXuCBe7ezWkB-WUDUrwtJOikM4ZRi1QGdQclW9gsWNu9JgmCf2J3kmKS4frfPFwKmfVSDcFsp2Wla_JcswijtWPdm6_JrlKefg553rEDvvPqxRpzSM-1jTD2V-5J1MeYCr6IY1fY15mvQ1VucjWP01s_qTmAcK2q1C700afUxEyVbi27rLERpuWb9QPImf5rQg899AMIH80vrYELBPQLaIaDnKGhoC6d7v4_KW1faMWygxMMi2Ri6MR5iAxoVwd8v8UN16HM11mFelq-t",
+    gradient:"linear-gradient(135deg,#1a0000,#330d00 55%,#1a0d00)",
+    fecha:"Sábado 31 de mayo", hora:"16:00 hs", lugar:"Espacio Joven", zona:"Mendoza",
+    capacidad:20, disponibles:9, precio:5500, precioAnticipo:3800, fechaLimiteAnticipo:"viernes 30 de mayo",
+    gratis:false, agotado:false,
+    descripcion:"Cuatro horas de inmersión en ritmos afrolatinos con el percusionista Diego Alaniz. Trabajaremos conga, djembé y ritmos base de cumbia. Instrumentos provistos por la organización. Precio anticipado disponible hasta el viernes." },
+  { id:5, titulo:"Noche de Impro Teatral", tipo:"Teatro", emoji:"🎪",
+    imagen:"https://lh3.googleusercontent.com/aida-public/AB6AXuDi5L8fBR7Z9DUzD-o9sIMZF0LYs9CGCk8cTGq57-G1WcNaob19uzERI4naNC92VSS_I-j6qmyk8ouls-0-0iK8RIO21Ddtkm50ZuvMs23EegQ5SUYBq_eC69ouKdu6UVZNau6wMUOXZGsBiIlCc3X0yrrvH2G6U_8lpJ6Ab1JaBgxVutjDJQI5SoQvS0cdNPqBpSOEEhb_Ok25rNr9ooYbA2laL1w9v9wcqbcjn7CJsQmwr4GdxLugvq8Kuln3SCx9nu4zYRkFdDUP",
+    gradient:"linear-gradient(135deg,#0d0d1a,#1a1a3d 55%,#0d1a0d)",
+    fecha:"Jueves 29 de mayo", hora:"22:00 hs", lugar:"Club Social Mendoza", zona:"Mendoza",
+    capacidad:80, disponibles:0, precio:3200, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:true,
+    descripcion:"Teatro Espontáneo presenta una noche completa de improvisación con propuestas del público. Formato torneo con jurado popular. Esta función está completamente agotada." },
+  { id:6, titulo:"Cuerpos en Tránsito", tipo:"Danza", emoji:"💃",
+    imagen:"https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=800&q=80",
+    gradient:"linear-gradient(135deg,#0d001a,#2d0044 55%,#1a0d2e)",
+    fecha:"Domingo 14 de junio", hora:"20:00 hs", lugar:"Espacio Joven", zona:"Mendoza",
+    capacidad:150, disponibles:42, precio:3800, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:false,
+    descripcion:"Obra de danza contemporánea que explora el cuerpo como territorio político y poético. Cinco bailarines en escena construyen un lenguaje físico sobre la migración, el arraigo y la identidad. Dirección: Lucía Fernández." },
+  { id:7, titulo:"Noches del Sur", tipo:"Música", emoji:"🎷",
+    imagen:"https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=800&q=80",
+    gradient:"linear-gradient(135deg,#0a0a1a,#1a1a0d 55%,#0d0a00)",
+    fecha:"Domingo 21 de junio", hora:"21:30 hs", lugar:"Club Social", zona:"San Rafael",
+    capacidad:200, disponibles:87, precio:4200, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:false,
+    descripcion:"Recital de jazz con el cuarteto mendocino Los del Sur. Una noche de estándares y composiciones originales en el corazón de San Rafael. El mejor jazz del interior de la provincia en una sala íntima y cálida." },
+  { id:8, titulo:"Taller de Escritura Creativa", tipo:"Taller", emoji:"✍️",
+    imagen:"https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&q=80",
+    gradient:"linear-gradient(135deg,#001a15,#002d24 55%,#001a0d)",
+    fecha:"Domingo 28 de junio", hora:"10:00 hs", lugar:"Biblioteca Central", zona:"Mendoza",
+    capacidad:25, disponibles:11, precio:3500, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:false, agotado:false,
+    descripcion:"Jornada intensiva de escritura creativa con la escritora y docente Marina Godoy. Trabajaremos técnicas narrativas, construcción de personajes y el arte de la primera frase. Para escritores en cualquier etapa de su proceso." },
+  { id:9, titulo:"Festival de Circo y Malabares", tipo:"Teatro", emoji:"🤹",
+    imagen:"https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    gradient:"linear-gradient(135deg,#1a0d00,#2d1500 55%,#0d1a00)",
+    fecha:"Lunes 29 de junio", hora:"18:00 hs", lugar:"Parque San Martín", zona:"Mendoza",
+    capacidad:1000, disponibles:780, precio:0, precioAnticipo:null, fechaLimiteAnticipo:null,
+    gratis:true, agotado:false,
+    descripcion:"Tres horas de circo contemporáneo al aire libre con compañías de Mendoza, Buenos Aires y Chile. Malabares, acrobacia aérea, clown y fuego. Entrada libre y gratuita para toda la familia en el espacio verde más grande de la ciudad." }
+];
+
+let currentEvent = null;
+let currentZone  = 'Todas';
+let activeFilters = { tipo: new Set() };
+let filterTimer   = null;
+
+/* ── UTILS ── */
+function fmt(n) { return '$' + n.toLocaleString('es-AR'); }
+function progressColor(d, c) {
+  const p = c > 0 ? d/c : 1;
+  return p > 0.5 ? '#50C878' : p > 0.2 ? '#FFA040' : '#FF6B6B';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function monthShort(fecha) {
+  const m = fecha.match(/de\s+(\w+)/i);
+  return m ? m[1].toUpperCase().slice(0,3) : '';
+}
+function dayNum(fecha) {
+  const m = fecha.match(/(\d+)/);
+  return m ? m[1] : '';
+}
+
+/* ── NAVIGATION ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function clearDesktopSearch() {
+  const input = document.getElementById('searchBarDesktop');
+  if (input) input.value = '';
+  filterEvents();
+}
+function showHome()     { showScreen('home'); filterEvents(); }
+function showEvent()    { showScreen('event'); }
+function showProponer() { showScreen('proponer'); }
+function toggleSidebar() {}  /* desktop only, stub */
+
+/* ── SEARCH ── */
+function toggleSearch() {
+  const ov = document.getElementById('searchOverlay');
+  const isOpen = ov.classList.toggle('open');
+  if (isOpen) document.getElementById('searchInput').focus();
+  else { document.getElementById('searchInput').value = ''; filterEvents(); }
+}
+function submitSearch() {
+  document.getElementById('searchOverlay').classList.remove('open');
+  showScreen('home'); filterEvents();
+}
+
+/* ── BADGE CLASS (legacy, kept for compat) ── */
+function badgeClass(tipo) {
+  return 'badge-' + (tipo || 'teatro').toLowerCase();
+}
+
+/* ── FEATURED CARD (4:5 editorial hero) ── */
+function buildFeaturedCard(ev) {
+  const spotsHtml = ev.disponibles <= 5 && !ev.agotado
+    ? `<div class="feat-spots">QUEDAN ${ev.disponibles}</div>` : '';
+  const tagClass = ev.agotado ? 'agotado' : ev.gratis ? 'gratis' : '';
+  const tagText  = ev.agotado ? 'AGOTADO' : ev.gratis ? 'ENTRADA LIBRE' : ev.tipo.toUpperCase();
+  const imgInner = ev.imagen
+    ? `<img class="feat-card-img" src="${ev.imagen}" alt="${ev.titulo}">`
+    : `<div style="background:${ev.gradient};width:100%;height:100%"></div><div class="feat-emoji">${ev.emoji}</div>`;
+  return `<article class="feat-card" onclick="openEvent(${ev.id})">
+    <div class="feat-card-wrap">
+      ${imgInner}
+      <div class="feat-card-grad"></div>
+      ${spotsHtml}
+      <div class="feat-card-body">
+        <span class="feat-tag ${tagClass}">${tagText}</span>
+        <h3 class="feat-title">${ev.titulo}</h3>
+        <p class="feat-meta">
+          <span class="material-symbols-outlined" style="font-size:14px">location_on</span>
+          ${ev.lugar} &nbsp;·&nbsp; ${ev.fecha} &nbsp;·&nbsp; ${ev.hora}
+        </p>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ── GRID CARD (2/3-col, 3:4 aspect) ── */
+function buildCardHTML(ev) {
+  const spotsHtml = ev.disponibles <= 5 && !ev.agotado
+    ? `<div class="grid-card-spots">QUEDAN ${ev.disponibles}</div>` : '';
+  const imgInner = ev.imagen
+    ? `<img class="grid-card-img" src="${ev.imagen}" alt="${ev.titulo}">`
+    : `<div style="background:${ev.gradient};width:100%;height:100%"></div><div class="grid-emoji">${ev.emoji}</div>`;
+  return `<article class="grid-card" onclick="openEvent(${ev.id})">
+    <div class="grid-card-wrap">
+      ${imgInner}
+      <div class="grid-card-overlay editorial-gradient"></div>
+      ${spotsHtml}
+      <div class="grid-card-date">
+        <div class="grid-day">${dayNum(ev.fecha)}</div>
+        <div class="grid-month">${monthShort(ev.fecha)}</div>
+      </div>
+    </div>
+    <div>
+      <span class="grid-cat">${ev.tipo}</span>
+      <h3 class="grid-title">${ev.titulo}</h3>
+      <p class="grid-loc"><span class="material-symbols-outlined">location_on</span>${ev.lugar}</p>
+    </div>
+  </article>`;
+}
+
+/* ── FILTER + RENDER ── */
+function matchesFilter(ev, q) {
+  if (currentZone !== 'Todas' && ev.zona !== currentZone) return false;
+  if (activeFilters.tipo.size && !activeFilters.tipo.has(ev.tipo)) return false;
+  if (q) {
+    const h = `${ev.titulo} ${ev.tipo} ${ev.lugar} ${ev.descripcion}`.toLowerCase();
+    if (!h.includes(q)) return false;
+  }
+  return true;
+}
+
+function filterEvents() {
+  const q1 = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  const q2 = (document.getElementById('searchBarDesktop')?.value || '').toLowerCase().trim();
+  const q = q1 || q2;
+  const clearBtn = document.getElementById('searchBarClear');
+  if (clearBtn) clearBtn.classList.toggle('visible', q2.length > 0);
+  const filtered = eventos.filter(ev => matchesFilter(ev, q));
+  const hero = document.getElementById('heroCard');
+  const list = document.getElementById('eventsList');
+  const existing = list.querySelectorAll('.grid-card');
+  if (existing.length === 0 && !hero.querySelector('.feat-card')) {
+    renderCards(filtered, hero, list); return;
+  }
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => renderCards(filtered, hero, list), 190);
+}
+
+function renderCards(filtered, hero, list) {
+  if (!filtered.length) {
+    hero.innerHTML = '';
+    list.innerHTML = `<div class="empty-state" style="grid-column:1/-1">🎭 No encontramos eventos para esta búsqueda</div>`;
+    return;
+  }
+  hero.innerHTML = buildFeaturedCard(filtered[0]);
+  list.innerHTML = filtered.length > 1
+    ? filtered.slice(1).map(ev => buildCardHTML(ev)).join('') : '';
+}
+
+/* ── CHIPS ── */
+function toggleChip(el, group) {
+  document.querySelector('.chip.active')?.classList.remove('active');
+  const v = el.textContent.trim();
+  if (activeFilters[group].has(v)) {
+    activeFilters[group].delete(v);
+    el.classList.remove('active');
+    if (activeFilters.tipo.size === 0) document.querySelector('.filters-bar .chip:first-child').classList.add('active');
+  } else {
+    activeFilters[group].clear();
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    activeFilters[group].add(v);
+    el.classList.add('active');
+  }
+  filterEvents();
+}
+function clearTypeFilter(el) {
+  activeFilters.tipo.clear();
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterEvents();
+}
+
+/* ── ZONE ── */
+function toggleZone(e) {
+  e.stopPropagation();
+  document.getElementById('zoneBtn').classList.toggle('open');
+  document.getElementById('zoneMenu').classList.toggle('open');
+}
+function selectZone(zone, el) {
+  currentZone = zone;
+  document.getElementById('zoneLabel').textContent = zone === 'Todas' ? 'Todas' : zone;
+  document.querySelectorAll('.zone-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('zoneBtn').classList.remove('open');
+  document.getElementById('zoneMenu').classList.remove('open');
+  filterEvents();
+}
+document.addEventListener('click', () => {
+  document.getElementById('zoneBtn')?.classList.remove('open');
+  document.getElementById('zoneMenu')?.classList.remove('open');
+});
+
+/* ── OPEN EVENT ── */
+function openEvent(id) {
+  currentEvent = eventos.find(e => e.id === id);
+  if (!currentEvent) return;
+  const ev = currentEvent;
+
+  /* Banner */
+  const banner = document.getElementById('eventBanner');
+  if (ev.imagen) {
+    banner.innerHTML = `
+      <img src="${ev.imagen}" alt="${ev.titulo}" style="width:100%;height:100%;object-fit:cover;display:block">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,17,13,0.85) 0%,transparent 55%)"></div>
+      <div style="position:absolute;bottom:24px;left:24px;font-family:'Playfair Display',serif;font-size:28px;font-weight:600;color:#f2dfd7;max-width:75%">${ev.titulo}</div>`;
+  } else {
+    banner.style.background = ev.gradient;
+    banner.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:88px;opacity:0.7">${ev.emoji}</div><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,17,13,0.8) 0%,transparent 55%)"></div>`;
+  }
+
+  /* Tags */
+  const tags = [`<span style="display:inline-block;background:#ffb693;color:#561f00;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px">${ev.tipo}</span>`];
+  tags.push(`<span style="display:inline-block;background:#271d19;color:#dcc1b5;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px">${ev.zona}</span>`);
+  if (ev.agotado) tags.push(`<span style="display:inline-block;background:#93000a;color:#ffdad6;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px">AGOTADO</span>`);
+  if (ev.gratis)  tags.push(`<span style="display:inline-block;background:#1a3d2a;color:#50C878;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px">GRATIS</span>`);
+  document.getElementById('eventTagsRow').innerHTML = tags.join('');
+  document.getElementById('eventTitle').textContent = ev.titulo;
+
+  /* Info */
+  const showSpot = !ev.agotado && ev.disponibles > 0 && ev.disponibles <= 5;
+  const showBar  = !ev.agotado && ev.disponibles > 0;
+  const pct = ev.capacidad > 0 ? Math.round(ev.disponibles/ev.capacidad*100) : 100;
+  const barColor = progressColor(ev.disponibles, ev.capacidad);
+  const spotHtml = showSpot ? `<div class="spot-badge"><div class="spot-dot"></div>Solo quedan ${ev.disponibles} lugares</div>` : '';
+  const barHtml  = showBar  ? `<div class="avail-wrap"><div class="avail-row"><span class="avail-label">Cupos disponibles</span><span class="avail-pct">${pct}%</span></div><div class="avail-bar"><div class="avail-fill" style="width:${pct}%;background:${barColor}"></div></div></div>` : '';
+  document.getElementById('eventInfo').innerHTML =
+    spotHtml + barHtml +
+    detRow('event',       'Fecha',     `${ev.fecha} · ${ev.hora}`) +
+    detRow('location_on', 'Lugar',      ev.lugar) +
+    detRow('groups',      'Capacidad', `${ev.capacidad} personas · ${ev.agotado ? 'Sin disponibilidad' : ev.disponibles + ' disponibles'}`);
+
+  /* Price */
+  let ph = '';
+  if (ev.gratis) {
+    ph = `<span class="ticket-label-text">Entrada</span><div class="ticket-price" style="color:#50C878">Gratis</div>`;
+  } else if (ev.precioAnticipo) {
+    ph = `<span class="ticket-label-text">Precio Anticipado</span><div class="ticket-price">${fmt(ev.precioAnticipo)}</div><span class="ticket-price-strike">${fmt(ev.precio)} precio regular</span><div style="margin-top:8px;font-size:11px;color:#a48c81">Anticipado hasta el ${ev.fechaLimiteAnticipo}</div>`;
+  } else {
+    ph = `<span class="ticket-label-text">Entrada General</span><div class="ticket-price">${fmt(ev.precio)}</div>`;
+  }
+  document.getElementById('eventPriceBlock').innerHTML = ph;
+  document.getElementById('eventDesc').textContent = ev.descripcion;
+  showScreen('event');
+}
+
+function detRow(icon, label, value) {
+  return `<div class="info-row"><span class="info-icon material-symbols-outlined">${icon}</span><div><div class="info-label">${label}</div><div class="info-value">${value}</div></div></div>`;
+}
+
+/* ── CALENDAR / AGENDA ── */
+const CAT_COLORS = {
+  'Teatro':    { bg: 'rgba(112,211,247,0.18)', text: '#70d3f7' },
+  'Música':    { bg: 'rgba(220,116,62,0.2)',   text: '#dc743e' },
+  'Danza':     { bg: 'rgba(202,198,194,0.18)', text: '#cac6c2' },
+  'Taller':    { bg: 'rgba(255,182,147,0.18)', text: '#ffb693' },
+  'Bienestar': { bg: 'rgba(80,200,120,0.18)',  text: '#50C878' },
+  'Folclore':  { bg: 'rgba(255,160,64,0.18)',  text: '#FFA040' },
+};
+function getCatColor(tipo) {
+  return CAT_COLORS[tipo] || { bg: 'rgba(164,140,129,0.18)', text: '#a48c81' };
+}
+const SIM_DISTS = ['0.8 km', '1.2 km', '2.4 km', '1.5 km', '3.1 km'];
+function getSimDist(id) { return SIM_DISTS[(id - 1) % SIM_DISTS.length]; }
+
+let agendaActiveFilter = null;
+function setAgendaFilter(tipo, el) {
+  agendaActiveFilter = tipo || null;
+  document.querySelectorAll('.agenda-fchip').forEach(c => {
+    c.classList.toggle('active', c.dataset.tipo === (tipo || ''));
+  });
+  renderCalendar();
+  renderAgendaList(calSelectedDay);
+  renderProximosEventos();
+}
+
+let calYear = 2026, calMonth = 4;
+let calSelectedDay = null;
+const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTH_NAMES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function parseEventDay(ev) {
+  const m = ev.fecha.match(/(\d+)\s+de\s+(\w+)/);
+  if (!m) return null;
+  const day = parseInt(m[1]);
+  const monthIdx = MONTH_NAMES_ES.indexOf(m[2].toLowerCase());
+  if (monthIdx === -1) return null;
+  return { day, month: monthIdx, year: 2026 };
+}
+
+function showAgenda() {
+  const today = new Date();
+  if (today.getFullYear() === calYear && today.getMonth() === calMonth) {
+    calSelectedDay = today.getDate();
+  } else {
+    calSelectedDay = null;
+  }
+  renderCalendar();
+  renderAgendaList(calSelectedDay);
+  renderProximosEventos();
+  showScreen('agenda');
+  const bar = document.getElementById('agendaGeoBar');
+  bar.innerHTML = `<div class="flex items-center gap-2 text-sm font-semibold text-primary"><span class="material-symbols-outlined text-base">location_on</span> Buscando tu ubicación…</div>`;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      () => { bar.innerHTML = `<div class="flex items-center gap-2 text-sm font-semibold text-primary"><span class="material-symbols-outlined text-base">location_on</span> Eventos cerca de vos</div>`; },
+      () => { geoPromptCity(bar); },
+      { timeout: 5000 }
+    );
+  } else { geoPromptCity(bar); }
+}
+
+function geoPromptCity(bar) {
+  bar.innerHTML = `<div class="flex items-center gap-3 flex-wrap">
+    <span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">¿Dónde estás?</span>
+    <button class="geo-city-btn${currentZone==='Mendoza'?' active':''}" onclick="selectCity('Mendoza')">Mendoza</button>
+    <button class="geo-city-btn${currentZone==='San Rafael'?' active':''}" onclick="selectCity('San Rafael')">San Rafael</button>
+    <button class="geo-city-btn${currentZone==='Todas'?' active':''}" onclick="selectCity('Todas')">Todas</button>
+  </div>`;
+}
+
+function selectCity(city) {
+  currentZone = city || 'Todas';
+  renderCalendar();
+  renderAgendaList(calSelectedDay);
+  renderProximosEventos();
+  geoPromptCity(document.getElementById('agendaGeoBar'));
+}
+
+function navigateMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  calSelectedDay = null;
+  renderCalendar();
+  renderAgendaList(null);
+  renderProximosEventos();
+}
+
+function selectCalDay(day) {
+  calSelectedDay = calSelectedDay === day ? null : day;
+  renderCalendar();
+  renderAgendaList(calSelectedDay);
+}
+
+function renderCalendar() {
+  const title = document.getElementById('calMonthTitle');
+  if (!title) return;
+  title.textContent = MONTHS_ES[calMonth] + ' ' + calYear;
+  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const startOffset = (firstDow + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  const isCurMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+  const todayDay = today.getDate();
+  const eventsByDay = {};
+  eventos.forEach(ev => {
+    if (currentZone !== 'Todas' && ev.zona !== currentZone) return;
+    if (agendaActiveFilter && ev.tipo !== agendaActiveFilter) return;
+    const d = parseEventDay(ev);
+    if (d && d.month === calMonth && d.year === calYear) {
+      (eventsByDay[d.day] = eventsByDay[d.day] || []).push(ev);
+    }
+  });
+  let cells = '';
+  for (let i = 0; i < startOffset; i++) cells += '<div class="cal-cell inactive"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const evs = eventsByDay[d] || [];
+    const hasEvt = evs.length > 0;
+    const isToday = isCurMonth && d === todayDay;
+    const numHtml = isToday
+      ? `<span class="cal-num-today">${d}</span>`
+      : `<span class="cal-num">${d}</span>`;
+    const chipsHtml = evs.slice(0, 2).map(ev => {
+      const c = getCatColor(ev.tipo);
+      const lbl = ev.titulo.length > 11 ? ev.titulo.slice(0, 10) + '…' : ev.titulo;
+      return `<span class="cal-chip" style="color:${c.text};background:${c.bg};border-color:${c.text}">${lbl}</span>`;
+    }).join('');
+    const dotHtml = hasEvt ? '<span class="cal-dot"></span>' : '';
+    const cls = ['cal-cell',
+      isToday ? 'today' : '',
+      calSelectedDay === d ? 'selected' : '',
+      hasEvt ? 'has-event' : ''
+    ].filter(Boolean).join(' ');
+    cells += `<div class="${cls}" onclick="selectCalDay(${d})">${numHtml}${chipsHtml}${dotHtml}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = cells;
+}
+
+function renderAgendaList(day) {
+  const titleText = day ? `${day} de ${MONTHS_ES[calMonth]}` : 'Cerca de ti';
+  const titleMob  = document.getElementById('agendaListTitle');
+  const titleDesk = document.getElementById('agendaListTitleDesktop');
+  if (titleMob)  titleMob.textContent  = titleText;
+  if (titleDesk) titleDesk.textContent = titleText;
+
+  const filtered = eventos.filter(ev => {
+    if (currentZone !== 'Todas' && ev.zona !== currentZone) return false;
+    if (agendaActiveFilter && ev.tipo !== agendaActiveFilter) return false;
+    const d = parseEventDay(ev);
+    if (!d) return false;
+    if (day) return d.day === day && d.month === calMonth && d.year === calYear;
+    return d.month === calMonth && d.year === calYear;
+  });
+
+  const listMob  = document.getElementById('agendaList');
+  const listDesk = document.getElementById('agendaListDesktop');
+  const empty = day
+    ? `<div class="empty-state"><span class="material-symbols-outlined" style="font-size:36px;display:block;margin-bottom:10px;color:#a48c81">calendar_today</span>No hay eventos este día</div>`
+    : `<div class="empty-state">Sin eventos para esta selección</div>`;
+
+  if (!filtered.length) {
+    if (listMob)  listMob.innerHTML  = empty;
+    if (listDesk) listDesk.innerHTML = empty;
+    return;
+  }
+
+  /* ── Mobile cards ── */
+  if (listMob) {
+    listMob.innerHTML = filtered.map(ev => {
+      const dist  = getSimDist(ev.id);
+      const thumb = ev.imagen
+        ? `<div class="agenda-thumb"><img src="${ev.imagen}" alt="${ev.titulo}"></div>`
+        : `<div class="agenda-thumb-emoji">${ev.emoji}</div>`;
+      return `<div class="agenda-item" onclick="openEvent(${ev.id})">
+        ${thumb}
+        <div class="agenda-body">
+          <div>
+            <span class="agenda-cat">${ev.tipo.toUpperCase()}</span>
+            <div class="agenda-name">${ev.titulo}</div>
+            <div class="agenda-venue"><span class="material-symbols-outlined">location_on</span>${dist} — ${ev.zona}</div>
+          </div>
+          <div class="agenda-footer">
+            <span class="agenda-date">${ev.fecha} · ${ev.hora}</span>
+            <button class="agenda-cta" onclick="event.stopPropagation();openEvent(${ev.id})">RESERVAR</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ── Desktop right-panel cards ── */
+  if (listDesk) {
+    listDesk.innerHTML = filtered.map(ev => {
+      const dist    = getSimDist(ev.id);
+      const catColor = getCatColor(ev.tipo);
+      const imgInner = ev.imagen
+        ? `<img src="${ev.imagen}" alt="${ev.titulo}" class="cerca-card-img">`
+        : `<div class="cerca-card-img" style="background:${ev.gradient};display:flex;align-items:center;justify-content:center;font-size:40px">${ev.emoji}</div>`;
+      return `<article class="cerca-card" onclick="openEvent(${ev.id})">
+        <div class="cerca-card-img-wrap">${imgInner}</div>
+        <p style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${catColor.text};margin-bottom:4px">${ev.tipo} · ${dist}</p>
+        <h4 style="font-size:15px;font-weight:600;color:#f2dfd7;line-height:1.3;margin-bottom:4px">${ev.titulo}</h4>
+        <p style="font-size:12px;color:#dcc1b5;margin-bottom:12px">${ev.fecha} · ${ev.hora}</p>
+        <button style="width:100%;padding:8px 0;border:1px solid rgba(164,140,129,0.4);color:#ffb693;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:transparent;cursor:pointer;transition:all 0.2s"
+          onmouseover="this.style.background='#ffb693';this.style.color='#561f00'"
+          onmouseout="this.style.background='transparent';this.style.color='#ffb693'"
+          onclick="event.stopPropagation();openEvent(${ev.id})">Reservar</button>
+      </article>`;
+    }).join('');
+  }
+}
+
+/* ── PRÓXIMOS EVENTOS ── */
+function renderProximosEventos() {
+  const list = document.getElementById('proximosEventosList');
+  if (!list) return;
+
+  const filtered = eventos.filter(ev => {
+    if (currentZone !== 'Todas' && ev.zona !== currentZone) return false;
+    if (agendaActiveFilter && ev.tipo !== agendaActiveFilter) return false;
+    const d = parseEventDay(ev);
+    return d && d.month === calMonth && d.year === calYear;
+  }).sort((a, b) => {
+    const da = parseEventDay(a), db = parseEventDay(b);
+    return (da ? da.day : 0) - (db ? db.day : 0);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">Sin próximos eventos este mes</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(ev => {
+    const catColor = getCatColor(ev.tipo);
+    const imgHtml = ev.imagen
+      ? `<img src="${ev.imagen}" alt="${ev.titulo}" style="width:100%;height:100%;object-fit:cover;display:block">`
+      : `<div style="background:${ev.gradient};width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px">${ev.emoji}</div>`;
+    const fechaCorta = ev.fecha.replace(/^(?:lunes|martes|miércoles|jueves|viernes|sábado|domingo)\s+/i, '');
+    return `<div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(86,67,58,0.2);cursor:pointer" onclick="openEvent(${ev.id})">
+      <div style="width:60px;height:60px;flex-shrink:0;overflow:hidden;background:#271d19">${imgHtml}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${catColor.text};margin-bottom:2px">${ev.tipo} · ${fechaCorta}</div>
+        <div style="font-size:14px;font-weight:600;color:#f2dfd7;line-height:1.3;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ev.titulo}</div>
+        <div style="font-size:12px;color:#dcc1b5;display:flex;align-items:center;gap:3px">
+          <span class="material-symbols-outlined" style="font-size:13px">location_on</span>${ev.lugar}
+        </div>
+      </div>
+      <button onclick="event.stopPropagation();openEvent(${ev.id})"
+        style="flex-shrink:0;padding:6px 14px;border:1px solid rgba(164,140,129,0.4);color:#ffb693;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:transparent;cursor:pointer;white-space:nowrap;transition:all 0.2s"
+        onmouseover="this.style.background='#ffb693';this.style.color='#561f00'"
+        onmouseout="this.style.background='transparent';this.style.color='#ffb693'">Ver</button>
+    </div>`;
+  }).join('');
+}
+
+/* ── RESERVAR / CÓMO LLEGAR ── */
+function reservarWhatsApp() {
+  const ev = currentEvent;
+  if (!ev) return;
+  const msg = encodeURIComponent(`Hola, quiero reservar un lugar para ${ev.titulo} el ${ev.fecha} — vi el evento en Agenda Cultural`);
+  window.open(`https://wa.me/5492604620629?text=${msg}`, '_blank');
+}
+function comoLlegar() {
+  const ev = currentEvent;
+  if (!ev) return;
+  const q = encodeURIComponent(`${ev.lugar}, ${ev.zona}, Mendoza`);
+  window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, '_blank');
+}
+
+/* ── PROPONER ── */
+function submitPropuesta() {
+  const nombre = document.getElementById('prop-nombre').value.trim();
+  if (!nombre) { showToast('Completá el nombre del evento'); return; }
+  showToast('¡Gracias! Te contactamos en menos de 24hs 🎭');
+  ['prop-nombre','prop-lugar','prop-contacto','prop-wa','prop-desc'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  ['prop-tipo','prop-ciudad'].forEach(id => { document.getElementById(id).selectedIndex = 0; });
+  ['prop-fecha','prop-hora'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('prop-desc-count').textContent = '0';
+  setTimeout(() => showHome(), 1500);
+}
+function updateCharCounter(el) {
+  document.getElementById('prop-desc-count').textContent = el.value.length;
+}
+
+/* ── SHARE ── */
+function shareEvent() {
+  const ev = currentEvent;
+  const text = `📅 ${ev.titulo} · ${ev.fecha} · ${ev.lugar} — vía Agenda Cultural`;
+  navigator.clipboard.writeText(text)
+    .then(() => showToast('¡Copiado al portapapeles!'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('¡Copiado!');
+    });
+}
+
+/* ── INIT ── */
+showHome();
+</script>
+</body>
+</html>
